@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>イネイト活性療法 講座アーカイブ</title>
+<style>
+  /* ── トークン ── */
+  :root {
+    --ink:      #1a1a1a;
+    --ink-2:    #4a4a4a;
+    --ink-3:    #888;
+    --paper:    #f7f5f0;
+    --surface:  #ffffff;
+    --accent:   #2d6a4f;
+    --accent-l: #e8f4ee;
+    --accent-2: #74c69d;
+    --border:   #e0ddd6;
+    --radius:   10px;
+    --mono:     'Courier New', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── ヘッダー ── */
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .site-title {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  #search-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-family: inherit;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    outline: none;
+    transition: background 0.2s;
+  }
+  #search-input::placeholder { color: rgba(255,255,255,0.55); }
+  #search-input:focus { background: rgba(255,255,255,0.25); }
+  #search-btn {
+    padding: 10px 18px;
+    background: var(--accent-2);
+    color: var(--ink);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+  #search-btn:hover { opacity: 0.85; }
+
+  /* ── タグフィルタ ── */
+  .tag-bar {
+    max-width: 860px;
+    margin: 14px auto 0;
+    padding: 0 24px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tag-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .tag-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tag-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ── メインレイアウト ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 24px 60px;
+  }
+  .result-meta {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-bottom: 16px;
+  }
+
+  /* ── 講座カード ── */
+  .card-list { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: box-shadow 0.15s, border-color 0.15s;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .card:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.09); border-color: var(--accent-2); }
+  .card-date {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-family: var(--mono);
+    white-space: nowrap;
+    padding-top: 3px;
+    min-width: 76px;
+  }
+  .card-body { flex: 1; min-width: 0; }
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .card-summary {
+    font-size: 13px;
+    color: var(--ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag-chip {
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: var(--accent-l);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .card-speaker {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 6px;
+  }
+
+  /* ── 詳細パネル ── */
+  .detail-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    overflow-y: auto;
+  }
+  .detail-overlay.open { display: flex; }
+  .detail-panel {
+    background: var(--surface);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 720px;
+    padding: 32px 32px 40px;
+    position: relative;
+  }
+  .detail-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: var(--paper);
+    border: none;
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--ink-2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detail-date {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-family: var(--mono);
+    margin-bottom: 8px;
+  }
+  .detail-title {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+  .detail-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .detail-section { margin-bottom: 24px; }
+  .detail-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    border-left: 3px solid var(--accent);
+    padding-left: 8px;
+  }
+  .detail-summary {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+  }
+  .detail-transcript {
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    max-height: 360px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    background: var(--paper);
+  }
+  .detail-drive-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: none;
+    padding: 8px 14px;
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    margin-top: 8px;
+    transition: background 0.15s;
+  }
+  .detail-drive-link:hover { background: var(--accent-l); }
+
+  /* ── ローディング・空状態 ── */
+  .state-box {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-3);
+  }
+  .state-box .icon { font-size: 36px; margin-bottom: 12px; }
+  .state-box p { font-size: 14px; }
+  .loader {
+    width: 28px; height: 28px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 600px) {
+    .card { flex-direction: column; gap: 6px; }
+    .detail-panel { padding: 24px 18px 32px; }
+    .detail-title { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="site-title">イネイト活性療法 講座アーカイブ</div>
+    <div class="search-row">
+      <input id="search-input" type="text" placeholder="キーワードで検索（例：仙骨、自律神経）" autocomplete="off">
+      <button id="search-btn" onclick="doSearch()">検索</button>
+    </div>
+  </div>
+</header>
+
+<div class="tag-bar" id="tag-bar"></div>
+
+<main>
+  <div class="result-meta" id="result-meta"></div>
+  <div class="card-list" id="card-list">
+    <div class="state-box">
+      <div class="loader"></div>
+      <p>読み込み中...</p>
+    </div>
+  </div>
+</main>
+
+<!-- 詳細オーバーレイ -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="detail-panel" id="detail-panel">
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<script>
+// ★ここにデプロイURLを貼り付け
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyYORswfUcTg6dY8ET_bwjQG6j0bKkG7oQMoilvCZ95CSXzrKFqVQq1NUqxqpo6h1CK/exec';
+
+let allLectures = [];
+let activeTag = '';
+
+// ── 初期ロード ──
+async function init() {
+  await Promise.all([loadLectures(), loadTags()]);
+}
+
+async function loadLectures() {
+  try {
+    const res = await fetch(GAS_URL + '?action=list');
+    allLectures = await res.json();
+    renderList(allLectures);
+  } catch (e) {
+    document.getElementById('card-list').innerHTML =
+      '<div class="state-box"><div class="icon">⚠️</div><p>データの読み込みに失敗しました</p></div>';
+  }
+}
+
+async function loadTags() {
+  try {
+    const res = await fetch(GAS_URL + '?action=tags');
+    const tags = await res.json();
+    renderTagBar(tags);
+  } catch (e) {}
+}
+
+// ── タグバー ──
+function renderTagBar(tags) {
+  const bar = document.getElementById('tag-bar');
+  bar.innerHTML = '';
+  if (!tags.length) return;
+
+  const all = document.createElement('button');
+  all.className = 'tag-btn active';
+  all.textContent = 'すべて';
+  all.onclick = () => filterByTag('', all);
+  bar.appendChild(all);
+
+  tags.forEach(tag => {
+    const btn = document.createElement('button');
+    btn.className = 'tag-btn';
+    btn.textContent = tag;
+    btn.onclick = () => filterByTag(tag, btn);
+    bar.appendChild(btn);
+  });
+}
+
+function filterByTag(tag, btn) {
+  activeTag = tag;
+  document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  doSearch();
+}
+
+// ── 検索 ──
+function doSearch() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  let results = allLectures;
+
+  if (q) {
+    results = results.filter(r =>
+      (r.title   || '').toLowerCase().includes(q) ||
+      (r.summary || '').toLowerCase().includes(q)
+    );
+  }
+  if (activeTag) {
+    results = results.filter(r => (r.tags || '').includes(activeTag));
+  }
+
+  renderList(results);
+}
+
+document.getElementById('search-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+
+// ── 一覧描画 ──
+function renderList(lectures) {
+  const meta = document.getElementById('result-meta');
+  const list = document.getElementById('card-list');
+
+  if (!lectures.length) {
+    meta.textContent = '';
+    list.innerHTML = '<div class="state-box"><div class="icon">📭</div><p>該当する講座が見つかりませんでした</p></div>';
+    return;
+  }
+
+  meta.textContent = `${lectures.length}件`;
+  list.innerHTML = lectures.map(l => `
+    <div class="card" onclick="openDetail('${l.id}')">
+      <div class="card-date">${l.date || ''}</div>
+      <div class="card-body">
+        <div class="card-title">${esc(l.title || '（タイトルなし）')}</div>
+        ${l.summary ? `<div class="card-summary">${esc(l.summary)}</div>` : ''}
+        <div class="card-tags">${renderTagChips(l.tags)}</div>
+        ${l.speaker ? `<div class="card-speaker">👤 ${esc(l.speaker)}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTagChips(tags) {
+  if (!tags) return '';
+  return tags.split(',').map(t => t.trim()).filter(Boolean)
+    .map(t => `<span class="tag-chip">${esc(t)}</span>`).join('');
+}
+
+// ── 詳細パネル ──
+async function openDetail(id) {
+  const overlay = document.getElementById('detail-overlay');
+  const content = document.getElementById('detail-content');
+  overlay.classList.add('open');
+  content.innerHTML = '<div class="state-box"><div class="loader"></div><p>読み込み中...</p></div>';
+
+  try {
+    const res = await fetch(`${GAS_URL}?action=get&id=${encodeURIComponent(id)}`);
+    const d = await res.json();
+    content.innerHTML = `
+      <div class="detail-date">${d.date || ''}</div>
+      <div class="detail-title">${esc(d.title || '')}</div>
+      <div class="detail-tags">${renderTagChips(d.tags)}</div>
+      ${d.speaker ? `<div style="font-size:13px;color:var(--ink-3);margin-bottom:20px">👤 ${esc(d.speaker)}</div>` : ''}
+      ${d.summary ? `
+        <div class="detail-section">
+          <div class="detail-section-label">要約</div>
+          <div class="detail-summary">${esc(d.summary)}</div>
+        </div>` : ''}
+      ${d.transcript ? `
+        <div class="detail-section">
+          <div class="detail-section-label">書き起こし全文</div>
+          <div class="detail-transcript">${esc(d.transcript)}</div>
+        </div>` : ''}
+      ${d.drive_url ? `
+        <a class="detail-drive-link" href="${d.drive_url}" target="_blank" rel="noopener">
+          📄 元ファイルを開く（Googleドライブ）
+        </a>` : ''}
+    `;
+  } catch (e) {
+    content.innerHTML = '<div class="state-box"><p>読み込みに失敗しました</p></div>';
+  }
+}
+
+function closeDetail(e) {
+  if (e && e.target !== document.getElementById('detail-overlay')) return;
+  document.getElementById('detail-overlay').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('detail-overlay').classList.remove('open');
+});
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+init();
+</script>
+</body>
+</html>
